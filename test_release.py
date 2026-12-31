@@ -46,6 +46,19 @@ class ReleaseTests(unittest.TestCase):
                                               abster=True, confirmar=False))
         self.assertEqual(triagem(lambda: [], 1)["estado"], "RASCUNHO")
 
+    def test_detector_cannot_change_validated_intervals(self):
+        samples = []
+        draft = triagem(lambda: samples, 4)
+        samples.append([1, 3])
+        review = triagem(lambda: samples, 4)
+        samples[0][1] = 5
+        samples.clear()
+        self.assertEqual(draft["intervalos"], [])
+        self.assertFalse(draft["abster"])
+        self.assertEqual(review["intervalos"], [[1, 3]])
+        self.assertTrue(review["abster"])
+        self.assertFalse(review["confirmar"])
+
     def test_fail_closed(self):
         self.assertTrue(triagem(lambda: None, 50)["abster"])
         self.assertTrue(triagem(lambda: [[-1, 2]], 50)["abster"])

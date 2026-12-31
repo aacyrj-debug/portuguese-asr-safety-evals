@@ -7,8 +7,13 @@ def triagem(detector,n):
             raise ValueError
         lista=detector()
         if type(lista)!=list:raise ValueError
-        for par in lista:
-            if type(par)!=list or len(par)!=2 or not all(type(t)==int for t in par) or not 0<=par[0]<par[1]<=n:raise ValueError
+        snapshot=[]
+        for par in lista.copy():
+            if type(par) is not list:raise ValueError
+            par=par.copy()
+            if len(par)!=2 or not all(type(t)==int for t in par) or not 0<=par[0]<par[1]<=n:raise ValueError
+            snapshot.append(par)
+        lista=snapshot
     except Exception:
         return dict(estado='REVISAR_FALHA',intervalos=[],abster=True,confirmar=False)
     return dict(estado='REVISAR_SOBREPOSICAO' if lista else 'RASCUNHO', intervalos=lista,abster=bool(lista),confirmar=False)
