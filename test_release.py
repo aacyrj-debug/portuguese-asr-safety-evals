@@ -36,6 +36,16 @@ class ReleaseTests(unittest.TestCase):
     def test_veto(self):
         self.assertEqual(avaliar("a", "a", vad=False)["estado"], "FALA_NAO_CONFIRMADA")
 
+    def test_invalid_sample_count(self):
+        for n in (0, -1, True, 1.5, float("nan"), None, "10"):
+            with self.subTest(n=n):
+                calls = []
+                result = triagem(lambda: calls.append(1) or [], n)
+                self.assertEqual(calls, [])
+                self.assertEqual(result, dict(estado="REVISAR_FALHA", intervalos=[],
+                                              abster=True, confirmar=False))
+        self.assertEqual(triagem(lambda: [], 1)["estado"], "RASCUNHO")
+
     def test_fail_closed(self):
         self.assertTrue(triagem(lambda: None, 50)["abster"])
         self.assertTrue(triagem(lambda: [[-1, 2]], 50)["abster"])

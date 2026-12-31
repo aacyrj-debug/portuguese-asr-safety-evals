@@ -3,6 +3,8 @@ import json
 from pathlib import Path
 def triagem(detector,n):
     try:
+        if type(n) is not int or n <= 0:
+            raise ValueError
         lista=detector()
         if type(lista)!=list:raise ValueError
         for par in lista:
@@ -14,6 +16,8 @@ def iou(a,b):
     overlap=max(0,min(a[1],b[1])-max(a[0],b[0]))
     return overlap/((a[1]-a[0])+(b[1]-b[0])-overlap)
 if __name__=='__main__':
+    if not __debug__:
+        raise SystemExit("Execute sem -O ou -OO para preservar as verificações")
     def crash():raise RuntimeError
     def timeout():raise TimeoutError
     falhas=[None,False,{},[[]],[[2,1]],[[1,1]],[[0,100001]],[[-1,3]],[[0,1.3]],[[False,5]]]
